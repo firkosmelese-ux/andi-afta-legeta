@@ -1,152 +1,1466 @@
+```html
 <!DOCTYPE html>
 <html lang="am">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>አንድ አፍታ ለጌታ | Andi Afta Legeta</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #090d16;
-      --bg-card: #111827;
-      --bg-card-2: #172033;
-      --accent: #f59e0b;
-      --accent-2: #38bdf8;
-      --success: #10b981;
-      --danger: #ef4444;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.09);
-      --radius: 16px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አንድ አፍታ ለጌታ | Andi Afta Legeta - Live Sanctuary V2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Ethiopic for Amharic & Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Ethiopic"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+            80% { opacity: 0.9; }
+            100% { transform: translateY(-200px) scale(1); opacity: 0; }
+        }
+        .floating-reaction {
+            position: absolute;
+            bottom: 14px;
+            animation: floatUp 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+            z-index: 30;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.04); }
+        }
+        .spiritual-glow {
+            animation: pulseGlow 6s ease-in-out infinite;
+        }
 
-    body {
-      font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg-dark) 48%);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.55;
-      overflow-x: hidden;
-    }
+        @keyframes eqBar {
+            0%, 100% { height: 5px; }
+            50% { height: 22px; }
+        }
+        .eq-bar {
+            animation: eqBar 0.95s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+        .eq-bar:nth-child(5) { animation-delay: 0.35s; }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(9, 13, 22, 0.85);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-    }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.55); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
 
-    .header-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    <!-- ========================================== -->
+    <!-- MEMBER LOGIN & REGISTRATION MODAL          -->
+    <!-- ========================================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/90 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-44 h-44 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
+            
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-bold shadow">
+                        ✦
+                    </div>
+                    <div>
+                        <h3 id="modal-auth-title" class="text-lg font-bold text-white">የአባላት መግቢያ / ምዝገባ</h3>
+                        <p id="modal-auth-subtitle" class="text-xs text-slate-400">ወደ «አንድ አፍታ ለጌታ» ሕብረት ይግቡ</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
+                    ✕
+                </button>
+            </div>
 
-    .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #ea580c);
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      color: #fff;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label id="lbl-auth-name" class="block text-xs font-semibold text-slate-300 mb-1.5">ሙሉ ስም (Full Name)</label>
+                    <input id="auth-name" type="text" required maxlength="45" placeholder="ለምሳሌ፡ ዳዊት አበበ / Dawit Abebe"
+                        class="w-full bg-slate-800/90 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+                </div>
 
-    .brand-title { font-size: 16px; font-weight: 700; }
-    .brand-sub { font-size: 11px; color: var(--text-muted); }
+                <div>
+                    <label id="lbl-auth-city" class="block text-xs font-semibold text-slate-300 mb-1.5">ከተማ እና ሀገር (City & Country)</label>
+                    <input id="auth-city" type="text" required maxlength="45" placeholder="ለምሳሌ፡ አዲስ አበባ፣ ኢትዮጵያ / Washington DC"
+                        class="w-full bg-slate-800/90 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500">
+                </div>
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+                <div>
+                    <label id="lbl-auth-role" class="block text-xs font-semibold text-slate-300 mb-1.5">የአገልግሎት ድርሻ (Fellowship Role)</label>
+                    <select id="auth-role" class="w-full bg-slate-800/90 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        <option value="member">ተሳታፊ አባል (Fellowship Member)</option>
+                        <option value="worship">የመዘምራን ክፍል (Worship Team)</option>
+                        <option value="intercessor">የጸሎትና ምልጃ ክፍል (Prayer Intercessor)</option>
+                        <option value="admin">መሪ / አስተዳዳሪ (Leader / Host Admin)</option>
+                    </select>
+                </div>
 
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
-      color: var(--text-main);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+                <div class="pt-2 flex flex-col gap-2.5">
+                    <button type="submit" id="btn-auth-submit"
+                        class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition active:scale-98">
+                        ወደ ጉባኤው ግባ (Enter Sanctuary)
+                    </button>
+                    <button type="button" onclick="quickLoginAsAdmin()" id="btn-quick-admin"
+                        class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-semibold text-xs transition">
+                        🛡️ በአስተዳዳሪነት ሙከራ ግባ (Demo Host/Admin Login)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    .btn:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), #d97706); color: #090d16; border: none; }
-    .btn-success { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    .btn-admin { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    <!-- ========================================== -->
+    <!-- TOP NAVIGATION HEADER                      -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+            
+            <!-- Brand & Logo -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+                    <svg class="w-6 h-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-6-13h12M8.5 14.5c1.5 1.5 5.5 1.5 7 0" />
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-bold tracking-tight text-white truncate">
+                            አንድ አፍታ ለጌታ
+                        </h1>
+                        <span class="hidden lg:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Andi Afta Legeta
+                        </span>
+                    </div>
+                    <p id="header-subtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">
+                        ዓለም አቀፍ የጸሎትና የአምልኮ ሕብረት
+                    </p>
+                </div>
+            </div>
 
-    .broadcast-bar {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(56, 189, 248, 0.16));
-      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
-      padding: 8px 16px;
-      text-align: center;
-      font-size: 13px;
-      color: #fde68a;
-    }
+            <!-- Right Actions: Live Counter, Admin Demo Toggle, Member Login, Language -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                
+                <!-- Live Attendee Counter -->
+                <div class="hidden sm:flex items-center gap-2 bg-slate-800/90 border border-slate-700/80 px-3 py-1.5 rounded-full">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span id="attendee-count" class="text-xs sm:text-sm font-bold text-emerald-300 tabular-nums">5,428</span>
+                    <span id="attendee-label" class="hidden md:inline text-xs text-slate-300">በቀጥታ ላይ</span>
+                </div>
 
-    .container {
-      max-width: 1320px;
-      margin: 18px auto 40px;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 1.65fr 1fr;
-      gap: 18px;
-    }
+                <!-- Admin View Toggle Switch -->
+                <button id="admin-toggle-btn" onclick="toggleAdminPanelView()" 
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full text-xs font-bold transition-all bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/30 active:scale-95">
+                    <span>🛡️</span>
+                    <span id="admin-btn-label" class="hidden md:inline">የመሪዎች መቆጣጠሪያ</span>
+                    <span id="admin-queue-badge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">3</span>
+                </button>
 
-    @media (max-width: 960px) {
-      .container { grid-template-columns: 1fr; }
-    }
+                <!-- Member Login / Profile Pill -->
+                <button id="member-profile-btn" onclick="openAuthModal()" 
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition active:scale-95 max-w-[140px] sm:max-w-[190px]">
+                    <span id="member-avatar-icon" class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[11px] font-bold shrink-0">👤</span>
+                    <span id="member-display-name" class="truncate">ግባ / Login</span>
+                </button>
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
+                <!-- Bilingual Toggle Switch -->
+                <button id="lang-toggle-btn" onclick="toggleLanguage()" 
+                    class="flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-full text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-md shadow-amber-500/20 active:scale-95">
+                    <span id="lang-btn-label">English</span>
+                </button>
+            </div>
+        </div>
+    </header>
 
-    .stream-box {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      background: #050811;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
+    <!-- ========================================== -->
+    <!-- PINNED LIVE ANNOUNCEMENT BANNER            -->
+    <!-- ========================================== -->
+    <div id="global-announcement-banner" class="bg-gradient-to-r from-amber-500/20 via-indigo-900/40 to-amber-500/20 border-b border-amber-500/30 px-3 sm:px-6 py-2">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase shrink-0">
+                    <span id="banner-tag">መሪ ቃል / ALERT</span>
+                </span>
+                <p id="global-banner-text" class="text-amber-100 font-medium truncate">
+                    «ሁለት ወይም ሦስት በስሜ በሚሰበሰቡበት በዚያ በመካከላቸው እሆናለሁና።» — ማቴዎስ 18:20 | አሁን በጋራ ለሀገራችንና ለቤተሰቦቻችን እንጸልያለን!
+                </p>
+            </div>
+            <span class="sm:hidden text-xs font-bold text-emerald-400 shrink-0 tabular-nums">● 5,428</span>
+        </div>
+    </div>
 
-    .stream-box iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
+    <!-- ========================================== -->
+    <!-- DEDICATED ADMIN & HOST CONTROL PANEL       -->
+    <!-- ========================================== -->
+    <section id="admin-control-panel" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5">
+        <div class="bg-slate-900/95 border-2 border-indigo-500/40 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+            
+            <!-- Admin Panel Top Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-xl">
+                        🛡️
+                    </div>
+                    <div>
+                        <h2 id="admin-panel-title" class="text-base sm:text-lg font-bold text-white">
+                            የአስተዳዳሪና የመድረክ መሪዎች መቆጣጠሪያ (Admin & Host Control Panel)
+                        </h2>
+                        <p id="admin-panel-sub" class="text-xs text-slate-400">
+                            ከ5,400+ ተሳታፊዎች መካከል የመድረክ ተናጋሪዎችን፣ ስርጭቱን እና ማስታወቂያዎችን ይቆጣጠሩ
+                        </p>
+                    </div>
+                </div>
+                <button onclick="toggleAdminPanelView()" id="btn-close-admin"
+                    class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+                    ✕ መቆጣጠሪያውን ዝጋ (Close Admin)
+                </button>
+            </div>
 
-    .stream-placeholder
+            <!-- Admin 3-Column Control Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                
+                <!-- Card 1: Raised Hands Queue (Approve to Stage) -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 id="admin-queue-title" class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                                <span>✋</span>
+                                <span>እጅ ያወጡ ተሳታፊዎች (Raised Hands)</span>
+                            </h3>
+                            <span id="queue-count-pill" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">3</span>
+                        </div>
+                        <p id="admin-queue-desc" class="text-xs text-slate-400 mb-3">
+                            ጸሎት እንዲመሩ ወይም ምስክርነት እንዲሰጡ ወደ መድረክ ይጋብዙ፦
+                        </p>
+                        <div id="raised-hands-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Stream Status & Session Topic Control -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-4">
+                    <h3 id="admin-stream-title" class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                        <span>📡</span>
+                        <span>የቀጥታ ስርጭት መቆጣጠሪያ (Stream Control)</span>
+                    </h3>
+
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
+                        <div>
+                            <div id="admin-status-lbl" class="text-xs font-bold text-white">የስርጭት ሁኔታ (Status)</div>
+                            <div id="admin-status-val" class="text-[11px] text-emerald-400 font-semibold">● ቀጥታ ስርጭት ላይ (LIVE)</div>
+                        </div>
+                        <button onclick="toggleStreamLiveStatus()" id="btn-toggle-live-status"
+                            class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                            ወደ ዕረፍት ቀይር (Standby)
+                        </button>
+                    </div>
+
+                    <form onsubmit="updateSessionTopic(event)" class="space-y-2">
+                        <label id="admin-topic-lbl" class="block text-xs font-semibold text-slate-300">የጉባኤውን ርዕስ ቀይር (Session Topic)</label>
+                        <input id="admin-topic-input" type="text" maxlength="90"
+                            value="ርዕስ፡ «በጌታ ፊት አንድ አፍታ መቆየት» (መዝሙር 27:4)"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3 py-2 text-xs text-white">
+                        <button type="submit" id="btn-update-topic"
+                            class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                            ርዕሱን አዘምን (Update Topic)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card 3: Global Pinned Announcement Broadcast -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-4">
+                    <h3 id="admin-announce-title" class="text-sm font-bold text-sky-400 flex items-center gap-2">
+                        <span>📢</span>
+                        <span>ለ5,400+ ጉባኤ ማስታወቂያ ላክ (Broadcast)</span>
+                    </h3>
+                    <p id="admin-announce-desc" class="text-xs text-slate-400">
+                        ይህ መልዕክት በሁሉም ተሳታፊዎች ስክሪን አናት ላይ በቋሚነት ይታያል፦
+                    </p>
+                    <form onsubmit="broadcastAnnouncement(event)" class="space-y-2.5">
+                        <textarea id="admin-announce-input" rows="3" maxlength="160"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl p-2.5 text-xs text-white placeholder-slate-500"
+                            placeholder="አዲስ መሪ ቃል ወይም የጸሎት አቅጣጫ እዚህ ይጻፉ..."></textarea>
+                        <button type="submit" id="btn-broadcast-announce"
+                            class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                            📢 ለሁሉም አስተላልፍ (Pin to All Screens)
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MAIN WORKSPACE: SANCTUARY & SIDEBAR        -->
+    <!-- ========================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        
+        <!-- LEFT / MAIN COLUMN: LIVE SANCTUARY VIDEO & STAGE (8 cols on lg) -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Top Sanctuary Controls: Live Badge + Data Saver Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span id="main-live-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-rose-600 text-white shadow-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                        <span id="main-live-badge-text">LIVE</span>
+                    </span>
+                    <h2 id="sanctuary-title" class="text-sm sm:text-lg font-bold text-white">
+                        የቀጥታ ጉባኤ አዳራሽ — የምሽት ጸሎትና ምልጃ
+                    </h2>
+                </div>
+
+                <!-- Data Saver / Audio Only Switch -->
+                <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl p-1">
+                    <button id="mode-video-btn" onclick="setStreamMode('video')" 
+                        class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+                        HD ቪዲዮ
+                    </button>
+                    <button id="mode-audio-btn" onclick="setStreamMode('audio')" 
+                        class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1">
+                        <span>🎧</span>
+                        <span id="audio-mode-label">ድምፅ ብቻ (Data Saver)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BROADCAST VIDEO & ACTIVE SPEAKERS STAGE -->
+            <div class="relative w-full min-h-[340px] sm:aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl flex flex-col justify-between">
+                
+                <!-- Floating Reactions Overlay Layer -->
+                <div id="floating-reactions-layer" class="absolute inset-0 overflow-hidden pointer-events-none z-20"></div>
+
+                <!-- HD Video Visual Stage -->
+                <div id="video-visual-stage" class="relative flex-1 flex flex-col justify-between p-4 sm:p-6 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-slate-900 to-slate-950">
+                    
+                    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                        <div class="spiritual-glow absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[320px] bg-amber-500/20 blur-3xl rounded-full"></div>
+                        <div class="absolute bottom-0 inset-x-0 h-1/2 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent"></div>
+                    </div>
+
+                    <!-- Top Overlay inside Stage -->
+                    <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 bg-slate-950/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 max-w-full">
+                            <span class="text-amber-400 text-xs shrink-0">✦</span>
+                            <span id="stream-topic-badge" class="text-xs font-medium text-slate-200 truncate">
+                                ርዕስ፡ «በጌታ ፊት አንድ አፍታ መቆየት» (መዝሙር 27:4)
+                            </span>
+                        </div>
+                        <div class="hidden sm:flex items-center gap-1.5 bg-slate-950/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs text-slate-300">
+                            <span>1080p • Low Latency</span>
+                        </div>
+                    </div>
+
+                    <!-- Center Stage: Active Speakers Grid -->
+                    <div class="relative z-10 my-auto py-4">
+                        <div id="active-speakers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-3xl mx-auto">
+                            <!-- Populated dynamically by renderStageSpeakers() -->
+                        </div>
+                    </div>
+
+                    <!-- Bottom Player Controls Bar -->
+                    <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <button id="play-pause-btn" onclick="togglePlayPause()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition" aria-label="Play or Pause">
+                                <svg id="pause-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                <svg id="play-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                            <button id="mute-btn" onclick="toggleMute()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition" aria-label="Mute or Unmute">
+                                <svg id="vol-on-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                                <svg id="vol-off-icon" class="w-4 h-4 hidden text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>
+                            </button>
+                            <span class="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span id="stream-connected-label">ስርጭቱ በጥራት እየተላለፈ ነው</span>
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button id="raise-hand-btn" onclick="toggleRaiseHand()" 
+                                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 active:scale-95">
+                                <span>✋</span>
+                                <span id="raise-hand-text">ለመጸለይ እጅ አውጣ</span>
+                            </button>
+
+                            <button onclick="copyShareLink()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
+                                <span>🔗</span>
+                                <span id="share-btn-label" class="hidden sm:inline">ጋብዝ / Share</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Saver Audio-Only Stage Overlay -->
+                <div id="audio-only-stage" class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 flex flex-col items-center justify-center p-6 text-center z-10">
+                    <div class="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center mb-3 animate-pulse">
+                        <span class="text-3xl">🎧</span>
+                    </div>
+                    <h3 id="audio-only-title" class="text-lg font-bold text-white">የድምፅ ስርጭት ብቻ (Data Saver Mode)</h3>
+                    <p id="audio-only-desc" class="text-xs sm:text-sm text-slate-400 max-w-md mt-1">
+                        ኢንተርኔት ለመቆጠብ ቪዲዮው ቆሟል። የጸሎቱንና የአምልኮውን ድምፅ በጥራት እየተከታተሉ ነው።
+                    </p>
+                    <div class="mt-4 flex items-end justify-center gap-1.5 h-8">
+                        <span class="eq-bar w-1.5 bg-emerald-400 rounded-full"></span>
+                        <span class="eq-bar w-1.5 bg-amber-400 rounded-full"></span>
+                        <span class="eq-bar w-1.5 bg-emerald-400 rounded-full"></span>
+                        <span class="eq-bar w-1.5 bg-amber-400 rounded-full"></span>
+                        <span class="eq-bar w-1.5 bg-emerald-400 rounded-full"></span>
+                    </div>
+                    <button onclick="setStreamMode('video')" id="switch-back-video-btn" class="mt-5 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition">
+                        ወደ ቪዲዮ ተመለስ
+                    </button>
+                </div>
+            </div>
+
+            <!-- LIVE REACTIONS BAR -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span id="reaction-prompt" class="text-xs font-semibold text-slate-400">
+                        የጉባኤውን ጸሎትና አምልኮ በቀጥታ ይቀላቀሉ፦
+                    </span>
+                    <span id="total-reactions-badge" class="text-xs text-amber-400 font-bold tabular-nums">
+                        18,490 ምላሾች
+                    </span>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button onclick="triggerReaction('amen', '🙏')" 
+                        class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-amber-500/20 border border-slate-700/80 hover:border-amber-500/50 transition-all active:scale-95 group">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-lg sm:text-xl group-hover:scale-125 transition-transform">🙏</span>
+                            <span id="react-amen-label" class="text-xs sm:text-sm font-bold text-slate-100 truncate">አሜን</span>
+                        </div>
+                        <span id="count-amen" class="text-xs font-bold text-amber-400 bg-slate-950/60 px-2 py-0.5 rounded-md tabular-nums">8,412</span>
+                    </button>
+
+                    <button onclick="triggerReaction('hallelujah', '✨')" 
+                        class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-indigo-500/20 border border-slate-700/80 hover:border-indigo-400/50 transition-all active:scale-95 group">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-lg sm:text-xl group-hover:scale-125 transition-transform">✨</span>
+                            <span id="react-hallelujah-label" class="text-xs sm:text-sm font-bold text-slate-100 truncate">ሃሌሉያ</span>
+                        </div>
+                        <span id="count-hallelujah" class="text-xs font-bold text-indigo-300 bg-slate-950/60 px-2 py-0.5 rounded-md tabular-nums">4,920</span>
+                    </button>
+
+                    <button onclick="triggerReaction('praise', '❤️')" 
+                        class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 border border-slate-700/80 hover:border-rose-400/50 transition-all active:scale-95 group">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-lg sm:text-xl group-hover:scale-125 transition-transform">❤️</span>
+                            <span id="react-praise-label" class="text-xs sm:text-sm font-bold text-slate-100 truncate">ተመስገን</span>
+                        </div>
+                        <span id="count-praise" class="text-xs font-bold text-rose-300 bg-slate-950/60 px-2 py-0.5 rounded-md tabular-nums">3,108</span>
+                    </button>
+
+                    <button onclick="triggerReaction('praying', '🔥')" 
+                        class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-orange-500/20 border border-slate-700/80 hover:border-orange-400/50 transition-all active:scale-95 group">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-lg sm:text-xl group-hover:scale-125 transition-transform">🔥</span>
+                            <span id="react-praying-label" class="text-xs sm:text-sm font-bold text-slate-100 truncate">እየጸለይኩ ነው</span>
+                        </div>
+                        <span id="count-praying" class="text-xs font-bold text-orange-300 bg-slate-950/60 px-2 py-0.5 rounded-md tabular-nums">2,050</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: INTERACTIVE SIDEBAR (4 cols on lg) -->
+        <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col h-[600px] lg:h-[680px] shadow-xl overflow-hidden">
+            
+            <!-- Sidebar Tabs -->
+            <div class="grid grid-cols-3 bg-slate-950/70 p-1.5 border-b border-slate-800 gap-1 shrink-0">
+                <button id="tab-chat" onclick="switchTab('chat')" 
+                    class="py-2.5 px-2 rounded-xl text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm flex items-center justify-center gap-1">
+                    <span>💬</span>
+                    <span id="tab-chat-label" class="truncate">ቀጥታ ውይይት</span>
+                </button>
+                <button id="tab-prayer" onclick="switchTab('prayer')" 
+                    class="py-2.5 px-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center justify-center gap-1">
+                    <span>🙏</span>
+                    <span id="tab-prayer-label" class="truncate">የጸሎት ግድግዳ</span>
+                </button>
+                <button id="tab-schedule" onclick="switchTab('schedule')" 
+                    class="py-2.5 px-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center justify-center gap-1">
+                    <span>🗓️</span>
+                    <span id="tab-schedule-label" class="truncate">ፕሮግራምና ማህደር</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: LIVE CHAT -->
+            <div id="panel-chat" class="flex-1 flex flex-col min-h-0">
+                <div class="px-3.5 py-2 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-amber-400 text-xs shrink-0">📌</span>
+                        <p id="chat-pinned-msg" class="text-[11px] sm:text-xs text-amber-200/90 truncate">
+                            እንኳን ወደ «አንድ አፍታ ለጌታ» ሕብረት በሰላም መጡ! በፍቅር እንሳተፍ።
+                        </p>
+                    </div>
+                </div>
+
+                <div id="chat-messages-list" class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <form onsubmit="handleChatSubmit(event)" class="p-3 bg-slate-950/70 border-t border-slate-800 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <input id="chat-input" type="text" maxlength="180"
+                            placeholder="መልዕክትዎን ወይም አሜን ይጻፉ..." 
+                            class="flex-1 bg-slate-800/90 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-400">
+                        <button type="submit" 
+                            class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition active:scale-95 shrink-0" aria-label="Send">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 2: PRAYER WALL & TESTIMONIES -->
+            <div id="panel-prayer" class="hidden flex-1 flex flex-col min-h-0">
+                <form onsubmit="handlePrayerSubmit(event)" class="p-3.5 bg-slate-950/60 border-b border-slate-800 space-y-2.5 shrink-0">
+                    <div class="flex gap-2">
+                        <input id="prayer-name-input" type="text" maxlength="40"
+                            placeholder="ስምዎ (ወይም ስም አልባ)" 
+                            class="w-1/2 bg-slate-800 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400">
+                        <select id="prayer-visibility-select" class="w-1/2 bg-slate-800 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-2.5 py-2 text-xs text-slate-200">
+                            <option value="public">🌍 ለሁሉም ጉባኤ (Public)</option>
+                            <option value="leaders">🔒 ለመሪዎች ብቻ (Leaders Only)</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="prayer-text-input" type="text" required maxlength="220"
+                            placeholder="የጸሎት ርዕስዎን ወይም ምስክርነትዎን ይጻፉ..." 
+                            class="flex-1 bg-slate-800 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400">
+                        <button type="submit" id="prayer-submit-btn"
+                            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shrink-0">
+                            ላክ
+                        </button>
+                    </div>
+                </form>
+
+                <div id="prayer-wall-list" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- TAB 3: SCHEDULE & RECORDED ARCHIVE -->
+            <div id="panel-schedule" class="hidden flex-1 overflow-y-auto p-4 space-y-5">
+                <div class="bg-gradient-to-br from-amber-500/20 via-slate-800/80 to-slate-900 border border-amber-500/30 rounded-2xl p-4 text-center">
+                    <span id="countdown-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1.5">
+                        ቀጣዩ ታላቅ የምልጃ ጉባኤ
+                    </span>
+                    <h4 id="next-event-title" class="text-sm font-bold text-white">
+                        የእሁድ ማለዳ ዓለም አቀፍ የጸሎት ሰዓት
+                    </h4>
+                    <div class="grid grid-cols-3 gap-2 my-3 max-w-[230px] mx-auto">
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl py-2">
+                            <div id="cd-hours" class="text-lg font-extrabold text-amber-400 tabular-nums">04</div>
+                            <div id="cd-hours-label" class="text-[10px] text-slate-400">ሰዓት</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl py-2">
+                            <div id="cd-mins" class="text-lg font-extrabold text-amber-400 tabular-nums">38</div>
+                            <div id="cd-mins-label" class="text-[10px] text-slate-400">ደቂቃ</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl py-2">
+                            <div id="cd-secs" class="text-lg font-extrabold text-amber-400 tabular-nums">15</div>
+                            <div id="cd-secs-label" class="text-[10px] text-slate-400">ሰከንድ</div>
+                        </div>
+                    </div>
+                    <button onclick="setReminder()" id="remind-me-btn" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                        🔔 አስታውሰኝ (Set Reminder)
+                    </button>
+                </div>
+
+                <div>
+                    <h5 id="weekly-schedule-heading" class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                        ሳምንታዊ ፕሮግራሞች (EAT)
+                    </h5>
+                    <div id="schedule-list" class="space-y-2">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <h5 id="archive-heading" class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2.5">
+                        ያለፉ ስብሰባዎች ማህደር (Recordings Archive)
+                    </h5>
+                    <div id="archive-list" class="space-y-2.5">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/60 border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
+        <p id="footer-text">
+            © 2026 አንድ አፍታ ለጌታ (Andi Afta Legeta) — 5,000+ አማኞችን በአንድ መንፈስ የሚያገናኝ ዲጂታል መድረክ
+        </p>
+    </footer>
+
+    <script>
+        let currentLang = 'am';
+        let isAdminMode = false;
+        let currentUser = null;
+        let handRaised = false;
+        let attendeeCount = 5428;
+        let isPlaying = true;
+        let isMuted = false;
+        let streamLiveStatus = true;
+
+        const reactionCounts = {
+            amen: 8412,
+            hallelujah: 4920,
+            praise: 3108,
+            praying: 2050
+        };
+
+        let stageSpeakers = [
+            {
+                id: 'host-1',
+                name: 'ፓስተር ዳዊት ተስፋዬ',
+                roleAm: 'ዋና መሪ / Host',
+                roleEn: 'Lead Host / Pastor',
+                city: 'Addis Ababa',
+                isHost: true,
+                muted: false
+            },
+            {
+                id: 'worship-1',
+                name: 'ዘማሪት ሐና ግርማ',
+                roleAm: 'የአምልኮ መሪ',
+                roleEn: 'Worship Leader',
+                city: 'Addis Ababa',
+                isHost: true,
+                muted: false
+            }
+        ];
+
+        let raisedHandsQueue = [
+            { id: 'rh-1', name: 'ዲያቆን ሳሙኤል ታደሰ', city: 'Hawassa, Ethiopia', reasonAm: 'የምልጃ ጸሎት ለመምራት', reasonEn: 'Lead Intercessory Prayer' },
+            { id: 'rh-2', name: 'Ruth Mekonnen', city: 'Silver Spring, MD', reasonAm: 'ምስክርነት ለማካፈል', reasonEn: 'Share Testimony' },
+            { id: 'rh-3', name: 'መጋቢ ዮናስ በቀለ', city: 'Adama, Ethiopia', reasonAm: 'የቃል ጸሎት', reasonEn: 'Closing Blessing' }
+        ];
+
+        let chatMessages = [
+            { id: 101, user: 'ሳራ መኮንን (Addis Ababa)', text: 'አሜን! እግዚአብሔር ይባርካችሁ፣ ከአዲስ አበባ እየተከታተልን ነው። 🙏', time: '2m ago', color: 'text-amber-400' },
+            { id: 102, user: 'Daniel K. (Washington DC)', text: 'Hallelujah! Joining with my whole family from DC. Presence of God is so strong!', time: '1m ago', color: 'text-sky-400' },
+            { id: 103, user: 'ቤተልሔም ታደሰ (Hawassa)', text: 'ሃሌሉያ! ጌታ ሆይ ዛሬም በመካከላችን ተገለጥ ✨🔥', time: '1m ago', color: 'text-emerald-400' },
+            { id: 104, user: 'Samuel G. (London)', text: 'Amen and Amen! Praying for revival across Ethiopia and the nations.', time: 'Just now', color: 'text-purple-400' }
+        ];
+
+        let prayerRequests = [
+            {
+                id: 1,
+                name: 'ሰላማዊት ገብሬ',
+                city: 'አዲስ አበባ',
+                visibility: 'public',
+                text: 'ለእናቴ ሙሉ ፈውስ ጌታ እጁን እንዲዘረጋ ሕብረቱ በጸሎት እንዲያስበን እጠይቃለሁ።',
+                count: 342,
+                prayed: false
+            },
+            {
+                id: 2,
+                name: 'Michael Tadesse',
+                city: 'Minneapolis, USA',
+                visibility: 'public',
+                text: 'Please pray for peace in our families and open doors for the gospel among youth.',
+                count: 218,
+                prayed: false
+            },
+            {
+                id: 3,
+                name: 'ብሩክታዊት አለሙ',
+                city: 'ሀዋሳ',
+                visibility: 'leaders',
+                text: 'በቤተሰባችን ውስጥ ላለ ጉዳይ መሪዎች በግል እንዲጸልዩልን እጠይቃለሁ።',
+                count: 45,
+                prayed: false
+            }
+        ];
+
+        const scheduleItems = [
+            { dayAm: 'ዘወትር ማክሰኞ', dayEn: 'Every Tuesday', time: '08:00 PM EAT', titleAm: 'የምልጃና የቃል ጥናት ምሽት', titleEn: 'Intercession & Word Study', live: false },
+            { dayAm: 'ዘወትር ዓርብ', dayEn: 'Every Friday', time: '09:00 PM EAT', titleAm: 'የአምልኮና የጸሎት ጉባኤ', titleEn: 'Worship & Prayer Sanctuary', live: true },
+            { dayAm: 'ዘወትር እሁድ', dayEn: 'Every Sunday', time: '06:00 AM EAT', titleAm: 'የማለዳ ዓለም አቀፍ የጸሎት ሰዓት', titleEn: 'Morning Global Prayer Watch', live: false }
+        ];
+
+        const archiveItems = [
+            { id: 'arc-1', date: 'Nov 20, 2026', titleAm: '«የእግዚአብሔርን ፊት መፈለግ» — ልዩ የምልጃ ምሽት', titleEn: '"Seeking the Face of God" — Special Intercession', duration: '1h 45m', views: '6,820' },
+            { id: 'arc-2', date: 'Nov 13, 2026', titleAm: '«በመንፈስ መታደስ» — የአምልኮና የቃል ጊዜ', titleEn: '"Renewal in the Spirit" — Worship & Word', duration: '1h 30m', views: '5,940' }
+        ];
+
+        const translations = {
+            am: {
+                langBtn: 'English',
+                headerSubtitle: 'ዓለም አቀፍ የጸሎትና የአምልኮ ሕብረት',
+                attendeeLabel: 'በቀጥታ ላይ',
+                adminBtn: 'የመሪዎች መቆጣጠሪያ',
+                loginBtn: 'ግባ / Login',
+                sanctuaryTitle: 'የቀጥታ ጉባኤ አዳራሽ — የምሽት ጸሎትና ምልጃ',
+                audioModeLabel: 'ድምፅ ብቻ (Data Saver)',
+                raiseHand: 'ለመጸለይ እጅ አውጣ',
+                handRaised: 'እጅ ወጥቷል (በመጠባበቅ ላይ)',
+                shareBtn: 'ጋብዝ / Share',
+                streamConnected: 'ስርጭቱ በጥራት እየተላለፈ ነው',
+                streamPaused: 'ስርጭቱ ለጊዜው ቆሟል',
+                audioOnlyTitle: 'የድምፅ ስርጭት ብቻ (Data Saver Mode)',
+                audioOnlyDesc: 'ኢንተርኔት ለመቆጠብ ቪዲዮው ቆሟል። የጸሎቱንና የአምልኮውን ድምፅ በጥራት እየተከታተሉ ነው።',
+                switchBackVideo: 'ወደ ቪዲዮ ተመለስ',
+                reactionPrompt: 'የጉባኤውን ጸሎትና አምልኮ በቀጥታ ይቀላቀሉ፦',
+                totalReactionsSuffix: 'ምላሾች',
+                reactAmen: 'አሜን',
+                reactHallelujah: 'ሃሌሉያ',
+                reactPraise: 'ተመስገን',
+                reactPraying: 'እየጸለይኩ ነው',
+                tabChat: 'ቀጥታ ውይይት',
+                tabPrayer: 'የጸሎት ግድግዳ',
+                tabSchedule: 'ፕሮግራምና ማህደር',
+                chatPinned: 'እንኳን ወደ «አንድ አፍታ ለጌታ» ሕብረት በሰላም መጡ! በፍቅር እንሳተፍ።',
+                chatPlaceholder: 'መልዕክትዎን ወይም አሜን ይጻፉ...',
+                prayerNamePlaceholder: 'ስምዎ (ወይም ስም አልባ)',
+                prayerTextPlaceholder: 'የጸሎት ርዕስዎን ወይም ምስክርነትዎን ይጻፉ...',
+                prayerSubmitBtn: 'ላክ',
+                prayingWithYouBtn: 'አብሬ እጸልያለሁ',
+                prayingCountSuffix: 'ሰዎች',
+                countdownBadge: 'ቀጣዩ ታላቅ የምልጃ ጉባኤ',
+                nextEventTitle: 'የእሁድ ማለዳ ዓለም አቀፍ የጸሎት ሰዓት',
+                hoursLabel: 'ሰዓት',
+                minsLabel: 'ደቂቃ',
+                secsLabel: 'ሰከንድ',
+                remindMeBtn: '🔔 አስታውሰኝ (Set Reminder)',
+                weeklyHeading: 'ሳምንታዊ ፕሮግራሞች (EAT)',
+                archiveHeading: 'ያለፉ ስብሰባዎች ማህደር (Recordings Archive)',
+                footerText: '© 2026 አንድ አፍታ ለጌታ (Andi Afta Legeta) — 5,000+ አማኞችን በአንድ መንፈስ የሚያገናኝ ዲጂታል መድረክ',
+                adminPanelTitle: 'የአስተዳዳሪና የመድረክ መሪዎች መቆጣጠሪያ (Admin & Host Control Panel)',
+                adminPanelSub: 'ከ5,400+ ተሳታፊዎች መካከል የመድረክ ተናጋሪዎችን፣ ስርጭቱን እና ማስታወቂያዎችን ይቆጣጠሩ',
+                closeAdminBtn: '✕ መቆጣጠሪያውን ዝጋ',
+                adminQueueTitle: 'እጅ ያወጡ ተሳታፊዎች (Raised Hands)',
+                adminQueueDesc: 'ጸሎት እንዲመሩ ወይም ምስክርነት እንዲሰጡ ወደ መድረክ ይጋብዙ፦',
+                approveStageBtn: 'ወደ መድረክ ጋብዝ',
+                muteStageBtn: 'ድምፅ ዝጋ',
+                unmuteStageBtn: 'ድምፅ ክፈት',
+                removeStageBtn: 'ከመድረክ አውርድ',
+                adminStreamTitle: 'የቀጥታ ስርጭት መቆጣጠሪያ (Stream Control)',
+                adminTopicLbl: 'የጉባኤውን ርዕስ ቀይር (Session Topic)',
+                updateTopicBtn: 'ርዕሱን አዘምን (Update Topic)',
+                adminAnnounceTitle: 'ለ5,400+ ጉባኤ ማስታወቂያ ላክ (Broadcast)',
+                adminAnnounceDesc: 'ይህ መልዕክት በሁሉም ተሳታፊዎች ስክሪን አናት ላይ በቋሚነት ይታያል፦',
+                broadcastBtn: '📢 ለሁሉም አስተላልፍ (Pin to All Screens)',
+                modalAuthTitle: 'የአባላት መግቢያ / ምዝገባ',
+                modalAuthSub: 'ወደ «አንድ አፍታ ለጌታ» ሕብረት ይግቡ',
+                lblAuthName: 'ሙሉ ስም (Full Name)',
+                lblAuthCity: 'ከተማ እና ሀገር (City & Country)',
+                lblAuthRole: 'የአገልግሎት ድርሻ (Fellowship Role)',
+                btnAuthSubmit: 'ወደ ጉባኤው ግባ (Enter Sanctuary)',
+                btnQuickAdmin: '🛡️ በአስተዳዳሪነት ሙከራ ግባ (Demo Host/Admin Login)'
+            },
+            en: {
+                langBtn: 'አማርኛ',
+                headerSubtitle: 'Global Prayer & Worship Fellowship',
+                attendeeLabel: 'Online Now',
+                adminBtn: 'Host Admin',
+                loginBtn: 'Sign In',
+                sanctuaryTitle: 'Live Sanctuary — Evening Prayer & Intercession',
+                audioModeLabel: 'Audio Only (Data Saver)',
+                raiseHand: 'Raise Hand to Pray',
+                handRaised: 'Hand Raised (In Queue)',
+                shareBtn: 'Invite / Share',
+                streamConnected: 'Stream connected in high quality',
+                streamPaused: 'Stream paused',
+                audioOnlyTitle: 'Audio-Only Stream (Data Saver Mode)',
+                audioOnlyDesc: 'Video is paused to save mobile data. You are listening to the live prayer & worship audio.',
+                switchBackVideo: 'Switch Back to Video',
+                reactionPrompt: 'Join the congregation in live worship & response:',
+                totalReactionsSuffix: 'reactions',
+                reactAmen: 'Amen',
+                reactHallelujah: 'Hallelujah',
+                reactPraise: 'Praise God',
+                reactPraying: 'Praying',
+                tabChat: 'Live Chat',
+                tabPrayer: 'Prayer Wall',
+                tabSchedule: 'Schedule & Archive',
+                chatPinned: 'Welcome to Andi Afta Legeta! Let us worship and pray in unity.',
+                chatPlaceholder: 'Write a message or Amen...',
+                prayerNamePlaceholder: 'Your Name (or Anonymous)',
+                prayerTextPlaceholder: 'Share your prayer request or testimony...',
+                prayerSubmitBtn: 'Post',
+                prayingWithYouBtn: 'Praying with you',
+                prayingCountSuffix: 'praying',
+                countdownBadge: 'Next Global Intercession',
+                nextEventTitle: 'Sunday Morning Worldwide Prayer Watch',
+                hoursLabel: 'Hours',
+                minsLabel: 'Mins',
+                secsLabel: 'Secs',
+                remindMeBtn: '🔔 Set Reminder',
+                weeklyHeading: 'Weekly Schedule (EAT)',
+                archiveHeading: 'Past Gatherings (Recordings Archive)',
+                footerText: '© 2026 Andi Afta Legeta — Connecting 5,000+ Believers in One Spirit',
+                adminPanelTitle: 'Admin & Host Control Panel',
+                adminPanelSub: 'Manage live stage speakers, broadcast status, and announcements for 5,400+ attendees',
+                closeAdminBtn: '✕ Close Admin',
+                adminQueueTitle: 'Raised Hands Queue',
+                adminQueueDesc: 'Approve members to join the live stage to pray or share a testimony:',
+                approveStageBtn: 'Approve to Stage',
+                muteStageBtn: 'Mute',
+                unmuteStageBtn: 'Unmute',
+                removeStageBtn: 'Remove',
+                adminStreamTitle: 'Live Stream Control',
+                adminTopicLbl: 'Update Session Topic',
+                updateTopicBtn: 'Update Topic',
+                adminAnnounceTitle: 'Broadcast Pinned Alert (5,400+)',
+                adminAnnounceDesc: 'This message will be pinned across the top of every attendee’s screen:',
+                broadcastBtn: '📢 Pin to All Screens',
+                modalAuthTitle: 'Member Login & Registration',
+                modalAuthSub: 'Join the Andi Afta Legeta Fellowship',
+                lblAuthName: 'Full Name',
+                lblAuthCity: 'City & Country',
+                lblAuthRole: 'Fellowship Role',
+                btnAuthSubmit: 'Enter Sanctuary',
+                btnQuickAdmin: '🛡️ Demo Host / Admin Quick Login'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'am' ? 'en' : 'am';
+            applyTranslations();
+        }
+
+        function applyTranslations() {
+            const t = translations[currentLang];
+            document.documentElement.lang = currentLang;
+
+            document.getElementById('lang-btn-label').textContent = t.langBtn;
+            document.getElementById('header-subtitle').textContent = t.headerSubtitle;
+            document.getElementById('attendee-label').textContent = t.attendeeLabel;
+            document.getElementById('admin-btn-label').textContent = t.adminBtn;
+            document.getElementById('member-display-name').textContent = currentUser ? currentUser.name : t.loginBtn;
+            document.getElementById('sanctuary-title').textContent = t.sanctuaryTitle;
+            document.getElementById('audio-mode-label').textContent = t.audioModeLabel;
+            document.getElementById('raise-hand-text').textContent = handRaised ? t.handRaised : t.raiseHand;
+            document.getElementById('share-btn-label').textContent = t.shareBtn;
+            document.getElementById('stream-connected-label').textContent = isPlaying ? t.streamConnected : t.streamPaused;
+            document.getElementById('audio-only-title').textContent = t.audioOnlyTitle;
+            document.getElementById('audio-only-desc').textContent = t.audioOnlyDesc;
+            document.getElementById('switch-back-video-btn').textContent = t.switchBackVideo;
+            document.getElementById('reaction-prompt').textContent = t.reactionPrompt;
+            document.getElementById('react-amen-label').textContent = t.reactAmen;
+            document.getElementById('react-hallelujah-label').textContent = t.reactHallelujah;
+            document.getElementById('react-praise-label').textContent = t.reactPraise;
+            document.getElementById('react-praying-label').textContent = t.reactPraying;
+
+            document.getElementById('tab-chat-label').textContent = t.tabChat;
+            document.getElementById('tab-prayer-label').textContent = t.tabPrayer;
+            document.getElementById('tab-schedule-label').textContent = t.tabSchedule;
+            document.getElementById('chat-pinned-msg').textContent = t.chatPinned;
+            document.getElementById('chat-input').placeholder = t.chatPlaceholder;
+            document.getElementById('prayer-name-input').placeholder = t.prayerNamePlaceholder;
+            document.getElementById('prayer-text-input').placeholder = t.prayerTextPlaceholder;
+            document.getElementById('prayer-submit-btn').textContent = t.prayerSubmitBtn;
+            document.getElementById('countdown-badge').textContent = t.countdownBadge;
+            document.getElementById('next-event-title').textContent = t.nextEventTitle;
+            document.getElementById('cd-hours-label').textContent = t.hoursLabel;
+            document.getElementById('cd-mins-label').textContent = t.minsLabel;
+            document.getElementById('cd-secs-label').textContent = t.secsLabel;
+            document.getElementById('remind-me-btn').textContent = t.remindMeBtn;
+            document.getElementById('weekly-schedule-heading').textContent = t.weeklyHeading;
+            document.getElementById('archive-heading').textContent = t.archiveHeading;
+            document.getElementById('footer-text').textContent = t.footerText;
+
+            document.getElementById('admin-panel-title').textContent = t.adminPanelTitle;
+            document.getElementById('admin-panel-sub').textContent = t.adminPanelSub;
+            document.getElementById('btn-close-admin').textContent = t.closeAdminBtn;
+            document.getElementById('admin-queue-title').lastElementChild.textContent = t.adminQueueTitle;
+            document.getElementById('admin-queue-desc').textContent = t.adminQueueDesc;
+            document.getElementById('admin-stream-title').lastElementChild.textContent = t.adminStreamTitle;
+            document.getElementById('admin-topic-lbl').textContent = t.adminTopicLbl;
+            document.getElementById('btn-update-topic').textContent = t.updateTopicBtn;
+            document.getElementById('admin-announce-title').lastElementChild.textContent = t.adminAnnounceTitle;
+            document.getElementById('admin-announce-desc').textContent = t.adminAnnounceDesc;
+            document.getElementById('btn-broadcast-announce').textContent = t.broadcastBtn;
+
+            document.getElementById('modal-auth-title').textContent = t.modalAuthTitle;
+            document.getElementById('modal-auth-subtitle').textContent = t.modalAuthSub;
+            document.getElementById('lbl-auth-name').textContent = t.lblAuthName;
+            document.getElementById('lbl-auth-city').textContent = t.lblAuthCity;
+            document.getElementById('lbl-auth-role').textContent = t.lblAuthRole;
+            document.getElementById('btn-auth-submit').textContent = t.btnAuthSubmit;
+            document.getElementById('btn-quick-admin').textContent = t.btnQuickAdmin;
+
+            updateTotalReactions();
+            renderStageSpeakers();
+            renderRaisedHandsQueue();
+            renderChatMessages();
+            renderPrayerWall();
+            renderScheduleAndArchive();
+        }
+
+        function openAuthModal() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('auth-name').value.trim();
+            const city = document.getElementById('auth-city').value.trim();
+            const role = document.getElementById('auth-role').value;
+            if (!name) return;
+            completeLogin({ name, city, role });
+        }
+
+        function quickLoginAsAdmin() {
+            completeLogin({
+                name: 'ፓስተር ዳዊት (Host)',
+                city: 'Addis Ababa',
+                role: 'admin'
+            });
+            if (!isAdminMode) toggleAdminPanelView();
+        }
+
+        function completeLogin(userObj) {
+            currentUser = userObj;
+            closeAuthModal();
+
+            const profileBtn = document.getElementById('member-profile-btn');
+            const avatarIcon = document.getElementById('member-avatar-icon');
+            const displayName = document.getElementById('member-display-name');
+
+            profileBtn.classList.remove('bg-slate-800', 'border-slate-700');
+            profileBtn.classList.add('bg-amber-500/15', 'border-amber-500/40', 'text-amber-200');
+            avatarIcon.textContent = userObj.name.charAt(0).toUpperCase();
+            displayName.textContent = userObj.name;
+            document.getElementById('prayer-name-input').value = userObj.name;
+
+            if (userObj.role === 'admin' && !isAdminMode) {
+                toggleAdminPanelView();
+            }
+
+            const msg = currentLang === 'am'
+                ? `✅ እንኳን ደህና መጡ ${userObj.name}! መገለጫዎ ተዘጋጅቷል።`
+                : `✅ Welcome ${userObj.name}! Your fellowship profile is active.`;
+            showToast(msg);
+        }
+
+        function toggleAdminPanelView() {
+            isAdminMode = !isAdminMode;
+            const panel = document.getElementById('admin-control-panel');
+            const btn = document.getElementById('admin-toggle-btn');
+
+            if (isAdminMode) {
+                panel.classList.remove('hidden');
+                btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-400');
+                btn.classList.remove('bg-slate-800', 'text-indigo-300');
+            } else {
+                panel.classList.add('hidden');
+                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-400');
+                btn.classList.add('bg-slate-800', 'text-indigo-300');
+            }
+            renderChatMessages();
+            renderStageSpeakers();
+        }
+
+        function renderRaisedHandsQueue() {
+            const t = translations[currentLang];
+            const list = document.getElementById('raised-hands-list');
+            document.getElementById('queue-count-pill').textContent = raisedHandsQueue.length;
+            document.getElementById('admin-queue-badge').textContent = raisedHandsQueue.length;
+
+            if (raisedHandsQueue.length === 0) {
+                list.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">${currentLang === 'am' ? 'በአሁኑ ሰዓት እጅ ያወጣ ሰው የለም' : 'No raised hands in queue'}</div>`;
+                return;
+            }
+
+            list.innerHTML = raisedHandsQueue.map(person => `
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${escapeHtml(person.name)}</div>
+                        <div class="text-[11px] text-slate-400 truncate">${escapeHtml(person.city)} • ${currentLang === 'am' ? person.reasonAm : person.reasonEn}</div>
+                    </div>
+                    <button onclick="approveToStage('${person.id}')" 
+                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0 transition">
+                        + ${t.approveStageBtn}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function approveToStage(personId) {
+            const idx = raisedHandsQueue.findIndex(p => p.id === personId);
+            if (idx === -1) return;
+            const [person] = raisedHandsQueue.splice(idx, 1);
+
+            stageSpeakers.push({
+                id: person.id,
+                name: person.name,
+                roleAm: 'ተጋባዥ ተናጋሪ / Guest',
+                roleEn: 'Guest Speaker',
+                city: person.city,
+                isHost: false,
+                muted: false
+            });
+
+            renderRaisedHandsQueue();
+            renderStageSpeakers();
+
+            const msg = currentLang === 'am'
+                ? `🎙️ ${person.name} ወደ ቀጥታ መድረኩ ተጋብዘዋል!`
+                : `🎙️ ${person.name} has been added to the live stage!`;
+            showToast(msg);
+        }
+
+        function toggleSpeakerMute(speakerId) {
+            const speaker = stageSpeakers.find(s => s.id === speakerId);
+            if (!speaker) return;
+            speaker.muted = !speaker.muted;
+            renderStageSpeakers();
+        }
+
+        function removeFromStage(speakerId) {
+            stageSpeakers = stageSpeakers.filter(s => s.id !== speakerId);
+            renderStageSpeakers();
+            const msg = currentLang === 'am' ? 'ተናጋሪው ከመድረክ ወርደዋል።' : 'Speaker removed from stage.';
+            showToast(msg);
+        }
+
+        function renderStageSpeakers() {
+            const t = translations[currentLang];
+            const grid = document.getElementById('active-speakers-grid');
+
+            grid.innerHTML = stageSpeakers.map(sp => `
+                <div class="bg-slate-950/75 backdrop-blur-md border ${sp.isHost ? 'border-amber-500/40' : 'border-emerald-500/40'} rounded-2xl p-3.5 flex flex-col items-center text-center relative shadow-lg">
+                    <div class="relative mb-2">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr ${sp.isHost ? 'from-amber-500 to-amber-200' : 'from-emerald-500 to-teal-300'} p-0.5">
+                            <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-lg font-extrabold text-white">
+                                ${escapeHtml(sp.name.charAt(0))}
+                            </div>
+                        </div>
+                        <span class="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${sp.muted ? 'bg-rose-600 text-white' : 'bg-emerald-500 text-slate-950'}">
+                            ${sp.muted ? 'MUTED' : 'LIVE'}
+                        </span>
+                    </div>
+
+                    <h4 class="text-xs sm:text-sm font-bold text-white truncate max-w-full">${escapeHtml(sp.name)}</h4>
+                    <p class="text-[11px] text-amber-300/90 truncate max-w-full">${currentLang === 'am' ? sp.roleAm : sp.roleEn}</p>
+                    <span class="text-[10px] text-slate-400">${escapeHtml(sp.city)}</span>
+
+                    <div class="mt-2.5 flex items-end justify-center gap-1 h-4">
+                        ${sp.muted
+                            ? '<span class="text-[10px] text-rose-400">🔇 Muted</span>'
+                            : `<span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                               <span class="eq-bar w-1 bg-amber-300 rounded-full"></span>
+                               <span class="eq-bar w-1 bg-amber-500 rounded-full"></span>
+                               <span class="eq-bar w-1 bg-amber-300 rounded-full"></span>`
+                        }
+                    </div>
+
+                    ${isAdminMode ? `
+                        <div class="mt-2.5 pt-2 border-t border-slate-800 w-full flex items-center justify-center gap-1.5">
+                            <button onclick="toggleSpeakerMute('${sp.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200">
+                                ${sp.muted ? t.unmuteStageBtn : t.muteStageBtn}
+                            </button>
+                            ${!sp.isHost ? `
+                                <button onclick="removeFromStage('${sp.id}')" class="px-2 py-1 rounded bg-rose-600/20 hover:bg-rose-600/40 text-[10px] font-semibold text-rose-300">
+                                    ${t.removeStageBtn}
+                                </button>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleStreamLiveStatus() {
+            streamLiveStatus = !streamLiveStatus;
+            const badge = document.getElementById('main-live-badge');
+            const badgeText = document.getElementById('main-live-badge-text');
+            const adminStatusVal = document.getElementById('admin-status-val');
+            const toggleBtn = document.getElementById('btn-toggle-live-status');
+
+            if (streamLiveStatus) {
+                badge.classList.remove('bg-amber-600');
+                badge.classList.add('bg-rose-600');
+                badgeText.textContent = 'LIVE';
+                adminStatusVal.textContent = '● ቀጥታ ስርጭት ላይ (LIVE)';
+                adminStatusVal.className = 'text-[11px] text-emerald-400 font-semibold';
+                toggleBtn.textContent = currentLang === 'am' ? 'ወደ ዕረፍት ቀይር (Standby)' : 'Switch to Standby';
+            } else {
+                badge.classList.remove('bg-rose-600');
+                badge.classList.add('bg-amber-600');
+                badgeText.textContent = 'STANDBY';
+                adminStatusVal.textContent = '⏸ በዕረፍት ላይ (STANDBY)';
+                adminStatusVal.className = 'text-[11px] text-amber-400 font-semibold';
+                toggleBtn.textContent = currentLang === 'am' ? 'ስርጭት ጀምር (Go Live)' : 'Go Live Now';
+            }
+        }
+
+        function updateSessionTopic(e) {
+            e.preventDefault();
+            const val = document.getElementById('admin-topic-input').value.trim();
+            if (!val) return;
+            document.getElementById('stream-topic-badge').textContent = val;
+            showToast(currentLang === 'am' ? '✅ የጉባኤው ርዕስ ተዘምኗል!' : '✅ Session topic updated!');
+        }
+
+        function broadcastAnnouncement(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-announce-input');
+            const val = input.value.trim();
+            if (!val) return;
+            document.getElementById('global-banner-text').textContent = val;
+            input.value = '';
+            showToast(currentLang === 'am' ? '📢 ማስታወቂያው ለ5,400+ ተሳታፊዎች ተላልፏል!' : '📢 Pinned announcement broadcasted to all attendees!');
+        }
+
+        function toggleRaiseHand() {
+            const t = translations[currentLang];
+            handRaised = !handRaised;
+            const btn = document.getElementById('raise-hand-btn');
+            const label = document.getElementById('raise-hand-text');
+
+            const userName = currentUser ? currentUser.name : (currentLang === 'am' ? 'እንግዳ ተሳታፊ (Guest)' : 'Guest Member');
+            const userCity = currentUser ? currentUser.city : 'Global Fellowship';
+
+            if (handRaised) {
+                btn.classList.remove('bg-amber-500/20', 'text-amber-300');
+                btn.classList.add('bg-amber-500', 'text-slate-950');
+                label.textContent = t.handRaised;
+
+                raisedHandsQueue.unshift({
+                    id: 'user-self',
+                    name: userName,
+                    city: userCity,
+                    reasonAm: 'ለመጸለይ / ምስክርነት',
+                    reasonEn: 'Prayer / Testimony'
+                });
+                renderRaisedHandsQueue();
+                showToast(currentLang === 'am'
+                    ? '✋ እጅዎን አውጥተዋል! ወደ አስተዳዳሪው የመጠባበቂያ ዝርዝር ገብተዋል።'
+                    : '✋ Hand raised! You have been added to the Host approval queue.');
+            } else {
+                btn.classList.add('bg-amber-500/20', 'text-amber-300');
+                btn.classList.remove('bg-amber-500', 'text-slate-950');
+                label.textContent = t.raiseHand;
+
+                raisedHandsQueue = raisedHandsQueue.filter(p => p.id !== 'user-self');
+                renderRaisedHandsQueue();
+            }
+        }
+
+        function setStreamMode(mode) {
+            const videoStage = document.getElementById('video-visual-stage');
+            const audioStage = document.getElementById('audio-only-stage');
+            const btnVideo = document.getElementById('mode-video-btn');
+            const btnAudio = document.getElementById('mode-audio-btn');
+
+            if (mode === 'audio') {
+                videoStage.classList.add('hidden');
+                audioStage.classList.remove('hidden');
+                btnAudio.classList.add('bg-amber-500', 'text-slate-950');
+                btnAudio.classList.remove('text-slate-400');
+                btnVideo.classList.remove('bg-amber-500', 'text-slate-950');
+                btnVideo.classList.add('text-slate-400');
+            } else {
+                audioStage.classList.add('hidden');
+                videoStage.classList.remove('hidden');
+                btnVideo.classList.add('bg-amber-500', 'text-slate-950');
+                btnVideo.classList.remove('text-slate-400');
+                btnAudio.classList.remove('bg-amber-500', 'text-slate-950');
+                btnAudio.classList.add('text-slate-400');
+            }
+        }
+
+        function togglePlayPause() {
+            const t = translations[currentLang];
+            isPlaying = !isPlaying;
+            document.getElementById('pause-icon').classList.toggle('hidden', !isPlaying);
+            document.getElementById('play-icon').classList.toggle('hidden', isPlaying);
+            document.getElementById('stream-connected-label').textContent = isPlaying ? t.streamConnected : t.streamPaused;
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('vol-on-icon').classList.toggle('hidden', isMuted);
+            document.getElementById('vol-off-icon').classList.toggle('hidden', !isMuted);
+        }
+
+        function copyShareLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(tempInput);
+            showToast(currentLang === 'am' ? '🔗 የጉባኤው መጋበዣ ሊንክ ተቀድቷል!' : '🔗 Sanctuary invite link copied!');
+        }
+
+        function triggerReaction(type, emoji) {
+            reactionCounts[type]++;
+            document.getElementById(`count-${type}`).textContent = reactionCounts[type].toLocaleString();
+            updateTotalReactions();
+            spawnFloatingEmoji(emoji);
+        }
+
+        function spawnFloatingEmoji(emoji) {
+            const layer = document.getElementById('floating-reactions-layer');
+            const el = document.createElement('div');
+            el.className = 'floating-reaction text-2xl sm:text-3xl select-none';
+            el.textContent = emoji;
+            el.style.left = `${Math.floor(Math.random() * 70) + 15}%`;
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        function updateTotalReactions() {
+            const total = Object.values(reactionCounts).reduce((a, b) => a + b, 0);
+            document.getElementById('total-reactions-badge').textContent = `${total.toLocaleString()} ${translations[currentLang].totalReactionsSuffix}`;
+        }
+
+        function switchTab(tabName) {
+            ['chat', 'prayer', 'schedule'].forEach(tab => {
+                const btn = document.getElementById(`tab-${tab}`);
+                const panel = document.getElementById(`panel-${tab}`);
+                if (tab === tabName) {
+                    btn.classList.add('bg-amber-500', 'text-slate-950', 'font-bold', 'shadow-sm');
+                    btn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60', 'font-semibold');
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('bg-amber-500', 'text-slate-950', 'font-bold', 'shadow-sm');
+                    btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60', 'font-semibold');
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderChatMessages() {
+            const list = document.getElementById('chat-messages-list');
+            list.innerHTML = chatMessages.map(msg => `
+                <div class="bg-slate-800/60 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm group">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold ${msg.color} text-xs truncate">${escapeHtml(msg.user)}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] text-slate-500">${escapeHtml(msg.time)}</span>
+                            ${isAdminMode ? `
+                                <button onclick="deleteChatMessage(${msg.id})" title="Delete message" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 hover:bg-rose-500/40">
+                                    🗑️
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <p class="text-slate-200 leading-snug break-words">${escapeHtml(msg.text)}</p>
+                </div>
+            `).join('');
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function deleteChatMessage(msgId) {
+            chatMessages = chatMessages.filter(m => m.id !== msgId);
+            renderChatMessages();
+            showToast(currentLang === 'am' ? 'መልዕክቱ ተሰርዟል።' : 'Message deleted by moderator.');
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const senderName = currentUser
+                ? `${currentUser.name} (${currentUser.city})`
+                : (currentLang === 'am' ? 'እርስዎ (Member)' : 'You (Member)');
+
+            chatMessages.push({
+                id: Date.now(),
+                user: senderName,
+                text: text,
+                time: 'Just now',
+                color: 'text-amber-400'
+            });
+            input.value = '';
+            renderChatMessages();
+            spawnFloatingEmoji('🙏');
+        }
+
+        function renderPrayerWall() {
+            const t = translations[currentLang];
+            const list = document.getElementById('prayer-wall-list');
+            const visibleRequests = prayerRequests.filter(req => req.visibility === 'public' || isAdminMode);
+
+            list.innerHTML = visibleRequests.map(req => `
+                <div class="bg-slate-800/60 border ${req.visibility === 'leaders' ? 'border-indigo-500/40' : 'border-slate-700/70'} rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h5 class="text-xs sm:text-sm font-bold text-white">${escapeHtml(req.name)}</h5>
+                                ${req.visibility === 'leaders' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">🔒 Leaders Only</span>' : ''}
+                            </div>
+                            <span class="text-[11px] text-slate-400">${escapeHtml(req.city)}</span>
+                        </div>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 font-medium tabular-nums">
+                            🙏 ${req.count}
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(req.text)}</p>
+                    <button onclick="togglePrayForRequest(${req.id})" 
+                        class="w-full py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                            req.prayed 
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' 
+                            : 'bg-slate-900 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-500/40'
+                        }">
+                        <span>🙏</span>
+                        <span>${t.prayingWithYouBtn} (${req.count} ${t.prayingCountSuffix})</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function togglePrayForRequest(id) {
+            const item = prayerRequests.find(p => p.id === id);
+            if (!item) return;
+            item.prayed = !item.prayed;
+            item.count += item.prayed ? 1 : -1;
+            if (item.prayed) spawnFloatingEmoji('🙏');
+            renderPrayerWall();
+        }
+
+        function handlePrayerSubmit(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('prayer-name-input');
+            const visSelect = document.getElementById('prayer-visibility-select');
+            const textInput = document.getElementById('prayer-text-input');
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            prayerRequests.unshift({
+                id: Date.now(),
+                name: nameInput.value.trim() || (currentLang === 'am' ? 'ስም አልባ ወገን' : 'Anonymous'),
+                city: currentUser ? currentUser.city : 'Global Fellowship',
+                visibility: visSelect.value,
+                text: text,
+                count: 1,
+                prayed: true
+            });
+
+            textInput.value = '';
+            renderPrayerWall();
+            showToast(currentLang === 'am' ? '🙏 የጸሎት ርዕስዎ ተልኳል!' : '🙏 Your prayer request has been posted!');
+        }
+
+        function renderScheduleAndArchive() {
+            const schedList = document.getElementById('schedule-list');
+            schedList.innerHTML = scheduleItems.map(item => `
+                <div class="p-3 rounded-xl border ${item.live ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-800/50 border-slate-800'}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold ${item.live ? 'text-amber-400' : 'text-slate-300'}">
+                            ${currentLang === 'am' ? item.dayAm : item.dayEn}
+                        </span>
+                        <span class="text-[11px] text-slate-400">${item.time}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-white mt-0.5">
+                        ${currentLang === 'am' ? item.titleAm : item.titleEn}
+                    </p>
+                </div>
+            `).join('');
+
+            const arcList = document.getElementById('archive-list');
+            arcList.innerHTML = archiveItems.map(arc => `
+                <div class="p-3 rounded-xl bg-slate-800/50 border border-slate-800 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-100 truncate">${currentLang === 'am' ? arc.titleAm : arc.titleEn}</p>
+                        <span class="text-[11px] text-slate-400">${arc.date} • ${arc.duration} • 👁 ${arc.views}</span>
+                    </div>
+                    <button onclick="playArchiveItem('${arc.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold shrink-0 transition">
+                        ▶ Play
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function playArchiveItem() {
+            showToast(currentLang === 'am' ? '🎧 የተቀዳው የጸሎትና የትምህርት ፋይል እየተጫወተ ነው...' : '🎧 Playing recorded fellowship session...');
+        }
+
+        function setReminder() {
+            showToast(currentLang === 'am' ? '🔔 ለቀጣዩ የጸሎት ፕሮግራም ማስታወሻ ተይዞልዎታል።' : '🔔 Reminder set for the next global prayer watch.');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-slate-900/95 border border-amber-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let totalCountdownSeconds = 4 * 3600 + 38 * 60 + 15;
+        function updateCountdown() {
+            if (totalCountdownSeconds > 0) totalCountdownSeconds--;
+            document.getElementById('cd-hours').textContent = String(Math.floor(totalCountdownSeconds / 3600)).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(Math.floor((totalCountdownSeconds % 3600) / 60)).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(totalCountdownSeconds % 60).padStart(2, '0');
+        }
+
+        function simulateLiveCrowd() {
+            attendeeCount = Math.max(5150, attendeeCount + (Math.floor(Math.random() * 7) - 2));
+            document.getElementById('attendee-count').textContent = attendeeCount.toLocaleString();
+
+            const keys = ['amen', 'hallelujah', 'praise', 'praying'];
+            const emojis = { amen: '🙏', hallelujah: '✨', praise: '❤️', praying: '🔥' };
+            const randomKey = keys[Math.floor(Math.random() * keys.length)];
+            reactionCounts[randomKey] += Math.floor(Math.random() * 3) + 1;
+            document.getElementById(`count-${randomKey}`).textContent = reactionCounts[randomKey].toLocaleString();
+            updateTotalReactions();
+            if (Math.random() > 0.5) spawnFloatingEmoji(emojis[randomKey]);
+        }
+
+        window.onload = function() {
+            applyTranslations();
+            setInterval(updateCountdown, 1000);
+            setInterval(simulateLiveCrowd, 2600);
+        };
+    </script>
+</body>
+</html>
+```
