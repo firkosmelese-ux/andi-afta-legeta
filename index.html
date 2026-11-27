@@ -290,22 +290,36 @@
                     </form>
                 </div>
 
-                <!-- Card 3: Global Pinned Announcement Broadcast -->
+                <!-- Card 3: Global Pinned Announcement & Stage Host Edit -->
                 <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-4">
                     <h3 id="admin-announce-title" class="text-sm font-bold text-sky-400 flex items-center gap-2">
                         <span>📢</span>
                         <span>ለ5,400+ ጉባኤ ማስታወቂያ ላክ (Broadcast)</span>
                     </h3>
-                    <p id="admin-announce-desc" class="text-xs text-slate-400">
-                        ይህ መልዕክት በሁሉም ተሳታፊዎች ስክሪን አናት ላይ በቋሚነት ይታያል፦
-                    </p>
-                    <form onsubmit="broadcastAnnouncement(event)" class="space-y-2.5">
-                        <textarea id="admin-announce-input" rows="3" maxlength="160"
+                    <form onsubmit="broadcastAnnouncement(event)" class="space-y-2">
+                        <textarea id="admin-announce-input" rows="2" maxlength="160"
                             class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl p-2.5 text-xs text-white placeholder-slate-500"
                             placeholder="አዲስ መሪ ቃል ወይም የጸሎት አቅጣጫ እዚህ ይጻፉ..."></textarea>
                         <button type="submit" id="btn-broadcast-announce"
-                            class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                            class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
                             📢 ለሁሉም አስተላልፍ (Pin to All Screens)
+                        </button>
+                    </form>
+
+                    <!-- Edit Main Stage Host Name & City -->
+                    <form onsubmit="updateMainStageHost(event)" class="pt-3 border-t border-slate-800 space-y-2">
+                        <label class="block text-xs font-bold text-amber-300">🎙️ የዋና መሪ ስም እና ከተማ ቀይር (Edit Host)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="admin-host-name-input" type="text" maxlength="40" value="KIBIRU MELESE"
+                                placeholder="የመሪው ስም"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs text-white">
+                            <input id="admin-host-city-input" type="text" maxlength="40" value="Dilla, Ethiopia"
+                                placeholder="ከተማ (City)"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs text-white">
+                        </div>
+                        <button type="submit"
+                            class="w-full py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                            ✅ የመድረክ መሪውን አዘምን (Save Host)
                         </button>
                     </form>
                 </div>
@@ -644,19 +658,19 @@
         let stageSpeakers = [
             {
                 id: 'host-1',
-                name: 'ፓስተር ዳዊት ተስፋዬ',
+                name: 'KIBIRU MELESE',
                 roleAm: 'ዋና መሪ / Host',
-                roleEn: 'Lead Host / Pastor',
-                city: 'Addis Ababa',
+                roleEn: 'Lead Host',
+                city: 'Dilla, Ethiopia',
                 isHost: true,
                 muted: false
             },
             {
                 id: 'worship-1',
-                name: 'ዘማሪት ሐና ግርማ',
+                name: 'የአምልኮ ቡድን (Worship)',
                 roleAm: 'የአምልኮ መሪ',
                 roleEn: 'Worship Leader',
-                city: 'Addis Ababa',
+                city: 'Dilla, Ethiopia',
                 isHost: true,
                 muted: false
             }
@@ -940,11 +954,28 @@
 
         function quickLoginAsAdmin() {
             completeLogin({
-                name: 'ፓስተር ዳዊት (Host)',
-                city: 'Addis Ababa',
+                name: 'KIBIRU MELESE (Host)',
+                city: 'Dilla, Ethiopia',
                 role: 'admin'
             });
             if (!isAdminMode) toggleAdminPanelView();
+        }
+
+        function updateMainStageHost(e) {
+            e.preventDefault();
+            const newName = document.getElementById('admin-host-name-input').value.trim();
+            const newCity = document.getElementById('admin-host-city-input').value.trim();
+            if (!newName) return;
+
+            const hostSpeaker = stageSpeakers.find(s => s.id === 'host-1');
+            if (hostSpeaker) {
+                hostSpeaker.name = newName;
+                if (newCity) hostSpeaker.city = newCity;
+                renderStageSpeakers();
+                showToast(currentLang === 'am'
+                    ? `✅ የዋና መሪው ስም ወደ "${newName}" ተቀይሯል!`
+                    : `✅ Main host updated to "${newName}"!`);
+            }
         }
 
         function completeLogin(userObj) {
